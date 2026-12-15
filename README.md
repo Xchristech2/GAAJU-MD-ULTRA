@@ -21,7 +21,7 @@
 
   <h3>🟢 Pair Site - Server 1</h3>
 
-  <a href="https://gaaju-ultra-pair-ljtv.onrender.com/">
+  <a href="https://gaaju-pair-web.onrender.com/">
     <img src="https://img.shields.io/badge/PAIR%20SITE-SERVER%201-25D366?style=for-the-badge&logo=render&logoColor=white"/>
   </a>
 
