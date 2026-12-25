@@ -3,7 +3,7 @@
 const yts = require("yt-search");
 const axios = require("axios");
 
-const API_BASE = 'https://eliteprotech-apis.zone.id';
+const API_BASE = 'https://api.eliteprotech.site/download/ytmp3';
 const TIMEOUT = 120000;
 
 function trunc(text, max = 50) {
