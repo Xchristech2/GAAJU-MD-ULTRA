@@ -1,15 +1,13 @@
 'use strict';
 
 const yts = require('yt-search');
-const { getBotName } = require('../../lib/botname');
 
 const FAA = 'https://api-faa.my.id';
 const NEXRAY = 'https://api.nexray.eu.cc';
 const MAX_AUDIO = 100 * 1024 * 1024;
 const TIMEOUT = 60000;
 
-const DEV_NAME = 'ᴅᴇᴠ ɢᴀᴀᴊᴜ';
-const BOT_NAME = 'GAAJU ULTRA';
+const BOT_NAME = 'ɢᴀᴀᴊᴜ ᴍᴅ ᴜʟᴛʀᴀ';
 
 function trunc(text, max = 50) {
     if (text && text.length > max) {
@@ -24,10 +22,14 @@ function isYoutubeUrl(text) {
 
 function pickLink(r, keys) {
     if (!r || typeof r !== 'object') return null;
+
     for (const k of keys) {
         const v = r[k];
-        if (typeof v === 'string' && /^https?:\/\//i.test(v)) return v;
+        if (typeof v === 'string' && /^https?:\/\//i.test(v)) {
+            return v;
+        }
     }
+
     return null;
 }
 
@@ -166,14 +168,12 @@ module.exports = {
 
         const jid = msg.key.remoteJid;
         const p = prefix || '.';
-        const botName = BOT_NAME;
         const query = (args || []).join(' ').trim();
 
-        // CLEAN PLAY DESIGN - NO BORDERS OR DECORATIVE LINES
         const box = (lines) => [
             ...lines,
             '',
-            `© Powered By ${DEV_NAME} • ${botName}`
+            `© Powered By ${BOT_NAME}`
         ].join('\n');
 
         if (!query) {
