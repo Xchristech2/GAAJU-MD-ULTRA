@@ -8,7 +8,7 @@ const NEXRAY = 'https://api.nexray.eu.cc';
 const MAX_AUDIO = 100 * 1024 * 1024;
 const TIMEOUT = 60000;
 
-const DEV_NAME = 'Dev Gaaju';
+const DEV_NAME = 'ᴅᴇᴠ ɢᴀᴀᴊᴜ';
 const BOT_NAME = 'GAAJU ULTRA';
 
 function trunc(text, max = 50) {
