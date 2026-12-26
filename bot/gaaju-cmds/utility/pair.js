@@ -1,21 +1,18 @@
+
 'use strict';
 
 const { getBotName } = require('../../lib/botname');
 
 module.exports = {
     name: 'pair',
-
     aliases: ['pairing', 'paircode'],
-
-    description: 'Get GAAJU pairing server links',
-
+    description: 'Get GAAJU pairing server link',
     category: 'utility',
 
     async execute(sock, msg, args, prefix, ctx) {
         const chatId = msg.key.remoteJid;
         const botName = getBotName();
 
-        // Reaction
         try {
             await sock.sendMessage(chatId, {
                 react: {
@@ -26,41 +23,33 @@ module.exports = {
         } catch {}
 
         const text = `
-┏━━❐ *🔗 PAIR YOUR WHATSAPP* ❐━━
-┃
-┃✦ *${botName} Pairing Servers*
-┃
-┃➊ *SERVER 1*
-┃   https://gaaju-ultra-pair-ljtv.onrender.com
-┃
-┃➋ *SERVER 2*
-┃   https://gaaju-ultra-pair04.onrender.com
-┃
-┃✦ *How to pair:*
-┃  1. Open either server
-┃  2. Enter your WhatsApp number
-┃  3. Tap *GET CODE*
-┃  4. Copy the pairing code
-┃  5. WhatsApp → Linked Devices
-┃  6. Link a device
-┃  7. Choose *Link with phone number*
-┃  8. Enter the code
-┃
-┃⚠️ *Enter your number without the + sign.*
-┃
-┗━━❐ *${botName}* ❐━━
+🔗 *WHATSAPP PAIRING*
 
-> ⚡ Powered by Chris Gaaju 🔥
+${botName} Pairing Site
+
+🌐 https://gaaju-pair-web.onrender.com/
+
+*HOW TO PAIR*
+
+1. Open the pairing site.
+2. Enter your WhatsApp number.
+3. Tap GET CODE.
+4. Copy your pairing code.
+5. Open WhatsApp.
+6. Go to Linked Devices.
+7. Select Link a Device.
+8. Choose Link with phone number.
+9. Enter your pairing code.
+
+⚠️ Enter your number without the + sign.
+
+Powered by Chris Gaaju ⚡
 `;
 
         await sock.sendMessage(
             chatId,
-            {
-                text: text
-            },
-            {
-                quoted: msg
-            }
+            { text },
+            { quoted: msg }
         );
     }
 };
