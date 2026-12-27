@@ -174,7 +174,10 @@ function addForcedCommands(cat, cmdNames) {
             'unblur',
             'rotate',
             'hosting',
-            'checkbotname'
+            'checkbotname',
+
+            // NEW: text2pdf
+            'text2pdf'
         ].forEach(command =>
             addCommandOnce(cmdNames, command)
         );
