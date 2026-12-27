@@ -196,7 +196,16 @@ function addForcedCommands(cat, cmdNames) {
             'editsettings',
             'totalmembers',
             'opentime',
-            'closetime'
+            'closetime',
+
+            // NEW GROUP COMMANDS
+            'creategc',
+            'gcsettings',
+            'tagadmin',
+            'akf',
+            'restelink',
+            'userid'
+
         ].forEach(command =>
             addCommandOnce(cmdNames, command)
         );
