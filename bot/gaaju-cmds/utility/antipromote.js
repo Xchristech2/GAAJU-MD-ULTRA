@@ -2,7 +2,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const cfg = require("../../config");
 
 const file = path.join(__dirname, '../../data/antipromote.json');
 
@@ -33,16 +32,6 @@ module.exports = {
         if (!isGroup) {
             return sock.sendMessage(chatId, {
                 text: "❌ This command only works in groups."
-            }, { quoted: msg });
-        }
-
-        const senderId = msg.key.participant || msg.key.remoteJid;
-        const senderNum = senderId.split('@')[0].split(':')[0];
-        const ownerNum = (cfg.OWNER_NUMBER || "").replace(/\D/g, '');
-
-        if (ownerNum && senderNum !== ownerNum) {
-            return sock.sendMessage(chatId, {
-                text: "❌ Only the owner can use this command."
             }, { quoted: msg });
         }
 
