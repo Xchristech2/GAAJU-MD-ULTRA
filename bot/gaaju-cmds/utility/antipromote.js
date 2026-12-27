@@ -29,7 +29,8 @@ module.exports = {
     async execute(sock, msg, args, prefix) {
         const chatId = msg.key.remoteJid;
 
-        if (!chatId.endsWith('@g.us')) {
+        const isGroup = chatId.endsWith('@g.us') || chatId.endsWith('@lid');
+        if (!isGroup) {
             return sock.sendMessage(chatId, {
                 text: "❌ This command only works in groups."
             }, { quoted: msg });
