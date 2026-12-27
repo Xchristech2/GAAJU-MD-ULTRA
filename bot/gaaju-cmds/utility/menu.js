@@ -204,7 +204,9 @@ function addForcedCommands(cat, cmdNames) {
             'tagadmin',
             'akf',
             'restelink',
-            'userid'
+            'userid',
+            'antipromote',
+            'antidemote'
 
         ].forEach(command =>
             addCommandOnce(cmdNames, command)
