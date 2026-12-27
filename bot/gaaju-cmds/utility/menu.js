@@ -1,3 +1,4 @@
+
 'use strict';
 
 const path = require('path');
@@ -95,8 +96,6 @@ function addForcedCommands(cat, cmdNames) {
             'health',
             'groupadd',
             'reshare',
-
-            // Newly added commands
             'about',
             'latestupdates',
             'blockall',
@@ -175,9 +174,12 @@ function addForcedCommands(cat, cmdNames) {
             'rotate',
             'hosting',
             'checkbotname',
+            'text2pdf',
 
-            // NEW: text2pdf
-            'text2pdf'
+            // NEW COMMANDS
+            'copy',
+            'uncopy'
+
         ].forEach(command =>
             addCommandOnce(cmdNames, command)
         );
