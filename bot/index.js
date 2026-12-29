@@ -4643,10 +4643,12 @@ async function startBot(loginMode = "auto", loginData = null) {
     const {
       version
     } = await fetchLatestBaileysVersion();
+    const browser = state.creds?.registered ? Browsers.android('13') : Browsers.ubuntu('Chrome');
+    UltraCleanLogger.info(`Browser identity: ${browser.join(' / ')}${state.creds?.registered ? ' (registered)' : ' (pairing)'}`);
     const sock = makeWASocket({
       version,
       logger: ultraSilentLogger,
-      browser: Browsers.ubuntu("Chrome"),
+      browser,
       printQRInTerminal: false,
       auth: {
         creds: state.creds,
@@ -6875,6 +6877,23 @@ async function handleConnectionCloseSilently(lastDisconnect, loginMode, phoneNum
     }, conflictDelay);
     return;
   }
+  if (statusCode === 515) {
+    // 515 is the normal restart after a successful link. Keep all signal keys and creds.
+    // The next socket is built as Android because creds.registered is now true.
+    UltraCleanLogger.info("Connection closed (status: 515). Restarting with the same session in 3s...");
+    setTimeout(async () => {
+      await startBot(loginMode, phoneNumber);
+    }, 3000);
+    return;
+  }
+  if (statusCode === 516) {
+    UltraCleanLogger.error("❌ Connection closed (status: 516). WhatsApp refused the link server-side.");
+    UltraCleanLogger.warning("💡 Wait a few hours, then try again.");
+    UltraCleanLogger.warning("💡 Or link official WhatsApp Web once from that phone, then try again.");
+    UltraCleanLogger.warning("💡 Or use a personal non-Business number.");
+    UltraCleanLogger.warning("⛔ Stopping retries for this session. Valid creds are kept.");
+    return;
+  }
   if (statusCode === 403) {
     if (connectionAttempts >= 3) {
       UltraCleanLogger.error(`❌ Auth error (${statusCode}) persisted after ${connectionAttempts} attempts.`);
@@ -6902,7 +6921,7 @@ async function handleConnectionCloseSilently(lastDisconnect, loginMode, phoneNum
   const errorMsg = lastDisconnect?.error?.message || "";
   const errorOutput = lastDisconnect?.error?.output?.payload?.message || "";
   const combinedError = `${errorMsg} ${errorOutput}`.toLowerCase();
-  if (combinedError.includes("decrypt") || combinedError.includes("bad mac") || combinedError.includes("hmac") || statusCode === 515) {
+  if (combinedError.includes("decrypt") || combinedError.includes("bad mac") || combinedError.includes("hmac")) {
     UltraCleanLogger.warning(`Session decryption error detected (${statusCode}). Clearing signal keys and reconnecting...`);
     try {
       const sessionFiles = fs.readdirSync(SESSION_DIR);
