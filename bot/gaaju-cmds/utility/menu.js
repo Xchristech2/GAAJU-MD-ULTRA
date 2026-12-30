@@ -1,4 +1,3 @@
-
 'use strict';
 
 const path = require('path');
@@ -72,7 +71,6 @@ const CATEGORY_ORDER = [
 
 const LOADING_DURATION = 400;
 const LOADING_STEPS = 2;
-const TOTAL_READMORE = 7;
 
 const sleep = ms =>
     new Promise(resolve => setTimeout(resolve, ms));
@@ -83,7 +81,6 @@ function addCommandOnce(list, command) {
     }
 }
 
-// One WhatsApp READ MORE separator per message.
 function getReadMore() {
     return String.fromCharCode(8206).repeat(4000);
 }
@@ -595,9 +592,9 @@ function formatCategory(cat, cmdNames) {
     return lines.join('\n');
 }
 
-/* ========================= BUILD SEVEN MENU SECTIONS ========================= */
+/* ========================= BUILD ONE CONTINUOUS MENU ========================= */
 
-function buildMenuSections(
+function buildMenu(
     botName,
     prefix,
     owner,
@@ -611,94 +608,50 @@ function buildMenuSections(
 
     const usage = getUsage();
 
-    const headerLines = [];
+    const lines = [];
 
-    headerLines.push(`┏▣ ◈ *${botName}* ◈`);
-    headerLines.push(`┃ *OWNER* : ${owner}`);
-    headerLines.push(`┃ *PREFIX* : [ ${prefix} ]`);
-    headerLines.push(`┃ *HOST* : ${getPlatform()}`);
-    headerLines.push(`┃ *PLUGINS* : ${totalCmds}`);
-    headerLines.push(`┃ *MODE* : ${mode}`);
-    headerLines.push(`┃ *VERSION* : ${BOT_VERSION}`);
-    headerLines.push(`┃ *SPEED* : ${getSpeed(msg)}`);
-    headerLines.push(`┃ *UPTIME* : ${getUptime()}`);
-    headerLines.push(`┃ *USAGE* : ${usage.text}`);
-    headerLines.push(`┃ *RAM* : ${getBar(usage.percent)}`);
-    headerLines.push('┗▣');
+    lines.push(`┏▣ ◈ *${botName}* ◈`);
+    lines.push(`┃ *OWNER* : ${owner}`);
+    lines.push(`┃ *PREFIX* : [ ${prefix} ]`);
+    lines.push(`┃ *HOST* : ${getPlatform()}`);
+    lines.push(`┃ *PLUGINS* : ${totalCmds}`);
+    lines.push(`┃ *MODE* : ${mode}`);
+    lines.push(`┃ *VERSION* : ${BOT_VERSION}`);
+    lines.push(`┃ *SPEED* : ${getSpeed(msg)}`);
+    lines.push(`┃ *UPTIME* : ${getUptime()}`);
+    lines.push(`┃ *USAGE* : ${usage.text}`);
+    lines.push(`┃ *RAM* : ${getBar(usage.percent)}`);
+    lines.push('┗▣');
 
-    const categoryBlocks = catData.map(item =>
-        formatCategory(item.cat, item.cmdNames)
-    );
+    // First native Read More: immediately after bot information.
+    lines.push('');
+    lines.push(getReadMore());
 
-    // Divide categories into exactly seven consecutive sections.
-    const sections = [];
-
-    const categoryCount = categoryBlocks.length;
-
-    for (let i = 0; i < TOTAL_READMORE; i++) {
-        const start = Math.floor(
-            i * categoryCount / TOTAL_READMORE
-        );
-
-        const end = Math.floor(
-            (i + 1) * categoryCount / TOTAL_READMORE
-        );
-
-        sections.push(
-            categoryBlocks.slice(start, end)
-        );
+    // All categories stay together in the same message.
+    for (const item of catData) {
+        lines.push(formatCategory(
+            item.cat,
+            item.cmdNames
+        ));
     }
 
-    const messages = [];
-
-    for (let i = 0; i < TOTAL_READMORE; i++) {
-        const blocks = sections[i] || [];
-
-        let visibleContent = '';
-        let hiddenContent = '';
-
-        if (i === 0) {
-            // First message: bot information before READ MORE.
-            visibleContent = headerLines.join('\n');
-
-            hiddenContent = blocks.join('\n\n');
-        } else {
-            // Other messages: first category appears before READ MORE.
-            visibleContent = blocks.length
-                ? blocks[0]
-                : '';
-
-            hiddenContent = blocks.slice(1).join('\n\n');
-        }
-
-        // Every message gets exactly one READ MORE.
-        const message =
-            visibleContent +
-            getReadMore() +
-            hiddenContent +
-            (i === TOTAL_READMORE - 1
-                ? '\n\n> Powered by ᴄʜʀɪꜱ ɢᴀᴀᴊᴜ'
-                : '');
-
-        messages.push(message);
-    }
+    lines.push('');
+    lines.push('> Powered by ᴄʜʀɪꜱ ɢᴀᴀᴊᴜ');
 
     return {
-        messages,
+        message: lines.join('\n'),
         totalCmds
     };
 }
 
-/* ========================= SEND MENU SECTIONS ========================= */
+/* ========================= SEND ONE MENU MESSAGE ========================= */
 
 async function sendNormalMenu(
     sock,
     chatId,
     msg,
-    messages
+    menuText
 ) {
-    // Keep the custom menu image as a separate first message.
-    // This avoids WhatsApp's image-caption length limitation.
     try {
         if (fs.existsSync(CUSTOM_MENU_IMAGE)) {
             const img = fs.readFileSync(CUSTOM_MENU_IMAGE);
@@ -707,19 +660,16 @@ async function sendNormalMenu(
                 chatId,
                 {
                     image: img,
-                    mimetype: 'image/jpeg'
+                    mimetype: 'image/jpeg',
+                    caption: menuText
                 },
                 {
                     quoted: msg
                 }
             );
 
-            console.log('[MENU] Custom menu image sent.');
-        } else {
-            console.warn(
-                '[MENU] Custom menu image not found:',
-                CUSTOM_MENU_IMAGE
-            );
+            console.log('[MENU] Menu image and caption sent.');
+            return;
         }
     } catch (error) {
         console.error(
@@ -728,27 +678,17 @@ async function sendNormalMenu(
         );
     }
 
-    // Send seven separate menu messages.
-    for (let i = 0; i < messages.length; i++) {
-        await sock.sendMessage(
-            chatId,
-            {
-                text: messages[i]
-            },
-            i === 0
-                ? { quoted: msg }
-                : {}
-        );
-
-        console.log(
-            `[MENU] Section ${i + 1}/${TOTAL_READMORE} sent.`
-        );
-
-        // Small delay between menu messages.
-        if (i < messages.length - 1) {
-            await sleep(300);
+    await sock.sendMessage(
+        chatId,
+        {
+            text: menuText
+        },
+        {
+            quoted: msg
         }
-    }
+    );
+
+    console.log('[MENU] Single continuous menu sent.');
 }
 
 /* ========================= MENU COMMAND ========================= */
@@ -793,7 +733,6 @@ module.exports = {
             const mode =
                 (cfg.MODE || 'public').toUpperCase();
 
-            // Show loading immediately.
             const loadingMessage = await sock.sendMessage(
                 chatId,
                 {
@@ -806,7 +745,6 @@ module.exports = {
                 }
             );
 
-            // Update loading to 100%.
             for (
                 let step = 1;
                 step <= LOADING_STEPS;
@@ -832,10 +770,9 @@ module.exports = {
                 );
             }
 
-            // Build all seven menu sections.
             const {
-                messages
-            } = buildMenuSections(
+                message
+            } = buildMenu(
                 botName,
                 p,
                 owner,
@@ -843,12 +780,11 @@ module.exports = {
                 msg
             );
 
-            // Send all menu sections.
             await sendNormalMenu(
                 sock,
                 chatId,
                 msg,
-                messages
+                message
             );
 
         } catch (error) {
