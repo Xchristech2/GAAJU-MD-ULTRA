@@ -8,6 +8,11 @@ const cfg = require('../../config');
 
 const CMDS_DIR = path.join(__dirname, '..');
 
+const CUSTOM_MENU_IMAGE = path.join(
+    __dirname,
+    '../../../assets/menu-image.jpg'
+);
+
 let BOT_VERSION = 'v1.2.0';
 
 try {
@@ -75,6 +80,11 @@ function addCommandOnce(list, command) {
     if (!list.includes(command)) {
         list.push(command);
     }
+}
+
+// Only ONE manually inserted Read more separator.
+function getReadMore() {
+    return String.fromCharCode(8206).repeat(4000);
 }
 
 function addForcedCommands(cat, cmdNames) {
@@ -581,7 +591,7 @@ function buildMenu(
     const usage = getUsage();
     const lines = [];
 
-    // Bot name with decorative sign at the top only.
+    // Top bot information.
     lines.push(`┏▣ ◈ *${botName}* ◈`);
     lines.push(`┃ *OWNER* : ${owner}`);
     lines.push(`┃ *PREFIX* : [ ${prefix} ]`);
@@ -595,27 +605,33 @@ function buildMenu(
     lines.push(`┃ *RAM* : ${getBar(usage.percent)}`);
     lines.push('┗▣');
 
-    // Simple category headings.
+    // ONE Read more separator for the entire command list.
+    lines.push('');
+    lines.push(getReadMore());
+
+    // Restore the boxed category design.
     for (const { cat, cmdNames } of catData) {
         const label =
             CATEGORY_LABELS[cat] ||
             cat.toUpperCase();
 
         lines.push('');
-        lines.push(`━━❐◁ *${label}*`);
+        lines.push(`┏━━❐◁ *${label}*`);
 
         for (const cmd of cmdNames) {
-            lines.push(`➧ ${cmd}`);
+            lines.push(`┃➽ ${cmd}`);
         }
+
+        lines.push('┗━━❐◁');
     }
 
     lines.push('');
-    lines.push(`> Powered by ᴄʜʀɪꜱ ɢᴀᴀᴊᴜ`);
+    lines.push('> Powered by ᴄʜʀɪꜱ ɢᴀᴀᴊᴜ');
 
     return lines.join('\n');
 }
 
-/* ========================= SEND MENU ========================= */
+/* ========================= SEND NORMAL MENU ========================= */
 
 async function sendNormalMenu(
     sock,
@@ -623,19 +639,55 @@ async function sendNormalMenu(
     msg,
     caption
 ) {
-    // Send as one text message.
-    // WhatsApp handles the single Read more expansion naturally.
-    await sock.sendMessage(
-        chatId,
-        {
-            text: caption
-        },
-        {
-            quoted: msg
-        }
-    );
+    const msgOptions = {
+        quoted: msg
+    };
 
-    console.log('[MENU] Full text menu sent successfully.');
+    try {
+        if (fs.existsSync(CUSTOM_MENU_IMAGE)) {
+            const img = fs.readFileSync(CUSTOM_MENU_IMAGE);
+
+            await sock.sendMessage(
+                chatId,
+                {
+                    image: img,
+                    caption,
+                    mimetype: 'image/jpeg'
+                },
+                msgOptions
+            );
+
+            console.log('[MENU] Image menu sent successfully.');
+            return;
+        }
+
+        console.warn(
+            '[MENU] Custom menu image not found:',
+            CUSTOM_MENU_IMAGE
+        );
+
+        await sock.sendMessage(
+            chatId,
+            {
+                text: caption
+            },
+            msgOptions
+        );
+    } catch (error) {
+        console.error(
+            '[MENU] Failed sending image menu:',
+            error.message
+        );
+
+        // Full text fallback if image caption is too long.
+        await sock.sendMessage(
+            chatId,
+            {
+                text: caption
+            },
+            msgOptions
+        );
+    }
 }
 
 /* ========================= MENU COMMAND ========================= */
@@ -693,7 +745,7 @@ module.exports = {
                 }
             );
 
-            // Update loading until 100%.
+            // Update loading to 100%.
             for (
                 let step = 1;
                 step <= LOADING_STEPS;
@@ -722,7 +774,7 @@ module.exports = {
             // Keep the 100% loading message.
             // Do not delete it.
 
-            const menuText = buildMenu(
+            const caption = buildMenu(
                 botName,
                 p,
                 owner,
@@ -730,12 +782,11 @@ module.exports = {
                 msg
             );
 
-            // Send the complete menu as one message.
             await sendNormalMenu(
                 sock,
                 chatId,
                 msg,
-                menuText
+                caption
             );
 
         } catch (error) {
