@@ -1,3 +1,4 @@
+
 'use strict';
 
 const path = require('path');
@@ -71,6 +72,7 @@ const CATEGORY_ORDER = [
 
 const LOADING_DURATION = 400;
 const LOADING_STEPS = 2;
+const READ_MORE_COUNT = 7;
 
 const sleep = ms =>
     new Promise(resolve => setTimeout(resolve, ms));
@@ -623,12 +625,43 @@ function buildMenu(
     lines.push(`┃ *RAM* : ${getBar(usage.percent)}`);
     lines.push('┗▣');
 
-    // First native Read More: immediately after bot information.
+    // Read More 1: Keep immediately after the upper menu.
     lines.push('');
     lines.push(getReadMore());
+    lines.push('');
 
-    // All categories stay together in the same message.
-    for (const item of catData) {
+    // Six additional Read More markers distributed
+    // throughout the category list.
+    const totalCategories = catData.length;
+
+    const extraMarkers = READ_MORE_COUNT - 1;
+
+    const markerPositions = new Set();
+
+    for (let i = 1; i <= extraMarkers; i++) {
+        const position = Math.floor(
+            (i * totalCategories) /
+            READ_MORE_COUNT
+        );
+
+        if (
+            position > 0 &&
+            position < totalCategories
+        ) {
+            markerPositions.add(position);
+        }
+    }
+
+    // Preserve all categories in one continuous message.
+    for (let i = 0; i < catData.length; i++) {
+        if (markerPositions.has(i)) {
+            lines.push('');
+            lines.push(getReadMore());
+            lines.push('');
+        }
+
+        const item = catData[i];
+
         lines.push(formatCategory(
             item.cat,
             item.cmdNames
