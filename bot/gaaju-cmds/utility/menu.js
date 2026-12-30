@@ -8,11 +8,6 @@ const cfg = require('../../config');
 
 const CMDS_DIR = path.join(__dirname, '..');
 
-const CUSTOM_MENU_IMAGE = path.join(
-    __dirname,
-    '../../../assets/menu-image.jpg'
-);
-
 let BOT_VERSION = 'v1.2.0';
 
 try {
@@ -70,8 +65,8 @@ const CATEGORY_ORDER = [
     'games'
 ];
 
-const LOADING_DURATION = 2500;
-const LOADING_STEPS = 10;
+const LOADING_DURATION = 400;
+const LOADING_STEPS = 2;
 
 const sleep = ms =>
     new Promise(resolve => setTimeout(resolve, ms));
@@ -107,79 +102,168 @@ function addForcedCommands(cat, cmdNames) {
 
     if (cat === 'utility') {
         [
-            'botrules',
-            'support',
-            'deploy',
-            'menuimage',
-            'date',
-            'code',
-            'fakenumber',
-            'receivecode',
-            'tagcountry',
-            'muteuser',
-            'unmuteuser',
-            'disappearmessage',
-            'userid',
-            'listblocked',
-            'readreceipt',
-            'randomnumber',
-            'choose',
-            'repeat',
-            'echo',
-            'say',
-            'wordcount',
-            'vowelcount',
-            'consonantcount',
+            'alive',
+            'anagram',
+            'average',
+            'backup',
+            'base64',
             'binary',
-            'octal',
-            'decimal',
-            'roman',
-            'hex',
-            'shuffle',
-            'sort',
+            'blur',
+            'bmi',
+            'botrules',
+            'bratvid',
+            'caesar',
+            'calc',
+            'calculator',
+            'camelcase',
             'capitalize',
-            'trim',
+            'checkbotname',
+            'choose',
+            'clap',
+            'code',
+            'color',
+            'colorinfo',
+            'colorname',
+            'compound',
+            'consonantcount',
+            'contains',
+            'copy',
+            'countlines',
+            'countwords',
+            'crypto',
+            'cryptotop',
+            'currency',
+            'rates',
+            'date',
+            'daysuntil',
+            'decimal',
+            'del',
+            'deploy',
+            'disappearmessage',
+            'echo',
+            'edit',
+            'ebinary',
+            'debinary',
+            'ebase',
+            'dbase',
+            'ehex',
+            'dhex',
+            'emojify',
+            'endswith',
+            'extractemails',
+            'extractnumbers',
+            'extracttags',
+            'extracturls',
+            'factorial',
+            'factors',
+            'fakenumber',
+            'fakeuser',
+            'fibonacci',
+            'fliptext',
+            'font',
+            'allfont',
+            'reverse',
+            'joke',
+            'fact',
+            'qfun',
+            'gcd',
+            'password',
+            'coinflip',
+            'age',
+            'countdown',
+            'genpass',
+            'genusername',
+            'hash',
+            'helpers',
+            'hex',
+            'horoscope',
+            'hosting',
+            'isprime',
+            'jsonformat',
+            'length',
+            'listall',
+            'listblocked',
+            'lowercase',
+            'menu',
+            'menuimage',
+            'mygroups',
+            'namegen',
+            'notes',
+            'addnote',
+            'getnote',
+            'getnotes',
+            'updatenote',
+            'delnote',
+            'delallnotes',
+            'npm',
+            'numfact',
+            'obfuscate',
+            'octal',
+            'pair',
+            'panel',
+            'percentage',
+            'ping',
+            'pp',
+            'qr',
+            'quote',
+            'randomcolor',
+            'randomletter',
+            'randomnumber',
+            'randomword',
+            'readqr',
+            'readreceipt',
+            'receivecode',
+            'remind',
+            'remove',
             'removeemoji',
             'removeextra',
-            'swapcase',
-            'isprime',
-            'fibonacci',
-            'factorial',
-            'edit',
-            'reverse',
-            'length',
-            'uppercase',
-            'lowercase',
-            'titlecase',
             'repeatword',
-            'countwords',
-            'countlines',
             'replace',
-            'remove',
-            'startswith',
-            'endswith',
-            'contains',
-            'randomword',
-            'randomletter',
-            'randomcolor',
-            'percentage',
-            'average',
-            'calculator',
-            'pair',
-            'helpers',
-            'panel',
-            'tovv',
-            'blur',
-            'unblur',
+            'roman',
             'rotate',
-            'hosting',
-            'checkbotname',
+            'save',
+            'say',
+            'setbotname',
+            'setprefix',
+            'shuffle',
+            'sort',
+            'split',
+            'startswith',
+            'sticker',
+            'support',
+            'swapcase',
+            'tagcountry',
+            'take',
+            'telegramsticker',
+            'texttopdf',
+            'tinyurl',
+            'titlecase',
+            'toimg',
+            'base64encode',
+            'base64decode',
+            'charcount',
+            'uppercase',
+            'tostatus',
+            'tovv',
+            'translate',
+            'trim',
+            'unblur',
+            'uncopy',
+            'unit',
+            'uptime',
+            'userid',
+            'repeat',
+            'vcf',
+            'vowelcount',
+            'vv',
+            'weather',
+            'wordcount',
+            'time',
+            'worldclock',
+            'muteuser',
+            'unmuteuser',
             'text2pdf',
-
-            // NEW COMMANDS
-            'copy',
-            'uncopy'
-
+            'convert'
         ].forEach(command =>
             addCommandOnce(cmdNames, command)
         );
@@ -197,8 +281,6 @@ function addForcedCommands(cat, cmdNames) {
             'totalmembers',
             'opentime',
             'closetime',
-
-            // NEW GROUP COMMANDS
             'creategc',
             'gcsettings',
             'tagadmin',
@@ -207,7 +289,6 @@ function addForcedCommands(cat, cmdNames) {
             'userid',
             'antipromote',
             'antidemote'
-
         ].forEach(command =>
             addCommandOnce(cmdNames, command)
         );
@@ -437,7 +518,7 @@ function getUsage() {
 
     return {
         text:
-            `${usedMB.toFixed(1)} MB / ` +
+            `${usedMB.toFixed(1)} MB of ` +
             `${totalMB.toFixed(1)} MB`,
 
         percent
@@ -483,10 +564,6 @@ function getLoadingBar(percent) {
     );
 }
 
-function getReadMore() {
-    return String.fromCharCode(8206).repeat(4000);
-}
-
 /* ========================= BUILD MENU ========================= */
 
 function buildMenu(
@@ -504,64 +581,41 @@ function buildMenu(
     const usage = getUsage();
     const lines = [];
 
-    lines.push(`┏━━❐◁ *${botName}*`);
-    lines.push(`┃ *ᴘʀᴇꜰɪx:* [${prefix}]`);
-    lines.push(`┃ *ᴏᴡɴᴇʀ:* ${owner}`);
-    lines.push(`┃ *ᴍᴏᴅᴇ:* ${mode}`);
-    lines.push(`┃ *ᴘʟᴀᴛꜰᴏʀᴍ:* ${getPlatform()}`);
-    lines.push(`┃ *ꜱᴘᴇᴇᴅ:* ${getSpeed(msg)}`);
-    lines.push(`┃ *ᴜᴘᴛɪᴍᴇ:* ${getUptime()}`);
-    lines.push(`┃ *ᴠᴇʀꜱɪᴏɴ:* ${BOT_VERSION}`);
-    lines.push(`┃ *ᴜꜱᴀɢᴇ:* ${usage.text}`);
-    lines.push(`┃ *ʀᴀᴍ:* ${getBar(usage.percent)}`);
-    lines.push(`┃ *ᴄᴏᴍᴍᴀɴᴅꜱ:* ${totalCmds}`);
-    lines.push('┗━━❐◁');
+    // Bot name with decorative sign at the top only.
+    lines.push(`┏▣ ◈ *${botName}* ◈`);
+    lines.push(`┃ *OWNER* : ${owner}`);
+    lines.push(`┃ *PREFIX* : [ ${prefix} ]`);
+    lines.push(`┃ *HOST* : ${getPlatform()}`);
+    lines.push(`┃ *PLUGINS* : ${totalCmds}`);
+    lines.push(`┃ *MODE* : ${mode}`);
+    lines.push(`┃ *VERSION* : ${BOT_VERSION}`);
+    lines.push(`┃ *SPEED* : ${getSpeed(msg)}`);
+    lines.push(`┃ *UPTIME* : ${getUptime()}`);
+    lines.push(`┃ *USAGE* : ${usage.text}`);
+    lines.push(`┃ *RAM* : ${getBar(usage.percent)}`);
+    lines.push('┗▣');
 
-    lines.push(getReadMore());
-
-    const totalCategories = catData.length;
-    const totalReadMores = 9;
-
-    const sectionSize = Math.max(
-        1,
-        Math.ceil(totalCategories / totalReadMores)
-    );
-
-    let categoryIndex = 0;
-    let readMoreCount = 1;
-
+    // Simple category headings.
     for (const { cat, cmdNames } of catData) {
         const label =
             CATEGORY_LABELS[cat] ||
             cat.toUpperCase();
 
-        lines.push(`┏━━❐◁ *${label}*`);
+        lines.push('');
+        lines.push(`━━❐◁ *${label}*`);
 
         for (const cmd of cmdNames) {
-            lines.push(`┃➽ ${cmd}`);
-        }
-
-        lines.push('┗━━❐◁');
-
-        categoryIndex++;
-
-        if (
-            categoryIndex < totalCategories &&
-            readMoreCount < totalReadMores &&
-            categoryIndex % sectionSize === 0
-        ) {
-            lines.push(getReadMore());
-            readMoreCount++;
+            lines.push(`➧ ${cmd}`);
         }
     }
 
-    lines.push(` ${botName}`);
-    lines.push('> Powered by ᴄʜʀɪꜱ ɢᴀᴀᴊᴜ');
+    lines.push('');
+    lines.push(`> Powered by ᴄʜʀɪꜱ ɢᴀᴀᴊᴜ`);
 
     return lines.join('\n');
 }
 
-/* ========================= SEND NORMAL MENU ========================= */
+/* ========================= SEND MENU ========================= */
 
 async function sendNormalMenu(
     sock,
@@ -569,59 +623,19 @@ async function sendNormalMenu(
     msg,
     caption
 ) {
-    const msgOptions = {
-        quoted: msg
-    };
-
-    try {
-        if (fs.existsSync(CUSTOM_MENU_IMAGE)) {
-            const img = fs.readFileSync(CUSTOM_MENU_IMAGE);
-
-            await sock.sendMessage(
-                chatId,
-                {
-                    image: img,
-                    caption,
-                    mimetype: 'image/jpeg'
-                },
-                msgOptions
-            );
-
-            console.log('[MENU] Image menu sent successfully.');
-            return;
+    // Send as one text message.
+    // WhatsApp handles the single Read more expansion naturally.
+    await sock.sendMessage(
+        chatId,
+        {
+            text: caption
+        },
+        {
+            quoted: msg
         }
+    );
 
-        console.warn(
-            '[MENU] Custom menu image not found:',
-            CUSTOM_MENU_IMAGE
-        );
-
-        await sock.sendMessage(
-            chatId,
-            { text: caption },
-            msgOptions
-        );
-    } catch (error) {
-        console.error(
-            '[MENU] Failed sending menu:',
-            error.message
-        );
-
-        try {
-            await sock.sendMessage(
-                chatId,
-                { text: caption },
-                msgOptions
-            );
-        } catch (fallbackError) {
-            console.error(
-                '[MENU] Text fallback failed:',
-                fallbackError.message
-            );
-
-            throw fallbackError;
-        }
-    }
+    console.log('[MENU] Full text menu sent successfully.');
 }
 
 /* ========================= MENU COMMAND ========================= */
@@ -648,7 +662,6 @@ module.exports = {
         ctx
     ) {
         const chatId = msg.key.remoteJid;
-        let loadingMessage;
 
         try {
             const botName =
@@ -667,28 +680,33 @@ module.exports = {
             const mode =
                 (cfg.MODE || 'public').toUpperCase();
 
-            loadingMessage = await sock.sendMessage(
+            // Show loading immediately.
+            const loadingMessage = await sock.sendMessage(
                 chatId,
                 {
                     text:
                         'GAAJU-ULTRA LOADING... ' +
-                        getLoadingBar(1)
+                        getLoadingBar(0)
                 },
-                { quoted: msg }
+                {
+                    quoted: msg
+                }
             );
 
+            // Update loading until 100%.
             for (
                 let step = 1;
                 step <= LOADING_STEPS;
                 step++
             ) {
-                const percent = step * 10;
+                await sleep(
+                    LOADING_DURATION / LOADING_STEPS
+                );
 
-                if (step > 1) {
-                    await sleep(
-                        LOADING_DURATION / LOADING_STEPS
+                const percent =
+                    Math.round(
+                        (step / LOADING_STEPS) * 100
                     );
-                }
 
                 await sock.sendMessage(
                     chatId,
@@ -701,21 +719,10 @@ module.exports = {
                 );
             }
 
-            try {
-                await sock.sendMessage(
-                    chatId,
-                    {
-                        delete: loadingMessage.key
-                    }
-                );
-            } catch (deleteError) {
-                console.error(
-                    '[MENU] Could not delete loading message:',
-                    deleteError.message
-                );
-            }
+            // Keep the 100% loading message.
+            // Do not delete it.
 
-            const caption = buildMenu(
+            const menuText = buildMenu(
                 botName,
                 p,
                 owner,
@@ -723,23 +730,16 @@ module.exports = {
                 msg
             );
 
+            // Send the complete menu as one message.
             await sendNormalMenu(
                 sock,
                 chatId,
                 msg,
-                caption
+                menuText
             );
+
         } catch (error) {
             console.error('[MENU ERROR]', error);
-
-            if (loadingMessage) {
-                try {
-                    await sock.sendMessage(
-                        chatId,
-                        { delete: loadingMessage.key }
-                    );
-                } catch {}
-            }
 
             try {
                 await sock.sendMessage(
@@ -749,7 +749,9 @@ module.exports = {
                             '❌ Menu failed to load. ' +
                             'Please check the bot console for the error.'
                     },
-                    { quoted: msg }
+                    {
+                        quoted: msg
+                    }
                 );
             } catch {}
         }
