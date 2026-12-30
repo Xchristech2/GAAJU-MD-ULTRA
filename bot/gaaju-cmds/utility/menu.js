@@ -72,6 +72,7 @@ const CATEGORY_ORDER = [
 
 const LOADING_DURATION = 400;
 const LOADING_STEPS = 2;
+const TOTAL_READMORE = 7;
 
 const sleep = ms =>
     new Promise(resolve => setTimeout(resolve, ms));
@@ -82,7 +83,7 @@ function addCommandOnce(list, command) {
     }
 }
 
-// Read more separator.
+// One WhatsApp READ MORE separator per message.
 function getReadMore() {
     return String.fromCharCode(8206).repeat(4000);
 }
@@ -574,9 +575,29 @@ function getLoadingBar(percent) {
     );
 }
 
-/* ========================= BUILD MENU ========================= */
+/* ========================= CATEGORY TEXT ========================= */
 
-function buildMenu(
+function formatCategory(cat, cmdNames) {
+    const label =
+        CATEGORY_LABELS[cat] ||
+        cat.toUpperCase();
+
+    const lines = [];
+
+    lines.push(`┏━━❐◁ *${label}*`);
+
+    for (const cmd of cmdNames) {
+        lines.push(`┃➽ ${cmd}`);
+    }
+
+    lines.push('┗━━❐◁');
+
+    return lines.join('\n');
+}
+
+/* ========================= BUILD SEVEN MENU SECTIONS ========================= */
+
+function buildMenuSections(
     botName,
     prefix,
     owner,
@@ -589,80 +610,95 @@ function buildMenu(
     } = getCategoryData();
 
     const usage = getUsage();
-    const lines = [];
 
-    // Top bot information.
-    lines.push(`┏▣ ◈ *${botName}* ◈`);
-    lines.push(`┃ *OWNER* : ${owner}`);
-    lines.push(`┃ *PREFIX* : [ ${prefix} ]`);
-    lines.push(`┃ *HOST* : ${getPlatform()}`);
-    lines.push(`┃ *PLUGINS* : ${totalCmds}`);
-    lines.push(`┃ *MODE* : ${mode}`);
-    lines.push(`┃ *VERSION* : ${BOT_VERSION}`);
-    lines.push(`┃ *SPEED* : ${getSpeed(msg)}`);
-    lines.push(`┃ *UPTIME* : ${getUptime()}`);
-    lines.push(`┃ *USAGE* : ${usage.text}`);
-    lines.push(`┃ *RAM* : ${getBar(usage.percent)}`);
-    lines.push('┗▣');
+    const headerLines = [];
 
-    // READ MORE 1: after bot information.
-    lines.push('');
-    lines.push(getReadMore());
+    headerLines.push(`┏▣ ◈ *${botName}* ◈`);
+    headerLines.push(`┃ *OWNER* : ${owner}`);
+    headerLines.push(`┃ *PREFIX* : [ ${prefix} ]`);
+    headerLines.push(`┃ *HOST* : ${getPlatform()}`);
+    headerLines.push(`┃ *PLUGINS* : ${totalCmds}`);
+    headerLines.push(`┃ *MODE* : ${mode}`);
+    headerLines.push(`┃ *VERSION* : ${BOT_VERSION}`);
+    headerLines.push(`┃ *SPEED* : ${getSpeed(msg)}`);
+    headerLines.push(`┃ *UPTIME* : ${getUptime()}`);
+    headerLines.push(`┃ *USAGE* : ${usage.text}`);
+    headerLines.push(`┃ *RAM* : ${getBar(usage.percent)}`);
+    headerLines.push('┗▣');
 
-    // Four additional READ MORE positions.
-    const totalCategories = catData.length;
+    const categoryBlocks = catData.map(item =>
+        formatCategory(item.cat, item.cmdNames)
+    );
 
-    const readMorePositions = new Set([
-        Math.ceil(totalCategories / 5),
-        Math.ceil(totalCategories * 2 / 5),
-        Math.ceil(totalCategories * 3 / 5),
-        Math.ceil(totalCategories * 4 / 5)
-    ]);
+    // Divide categories into exactly seven consecutive sections.
+    const sections = [];
 
-    let categoryIndex = 0;
+    const categoryCount = categoryBlocks.length;
 
-    // Display all categories and commands.
-    for (const { cat, cmdNames } of catData) {
-        const label =
-            CATEGORY_LABELS[cat] ||
-            cat.toUpperCase();
+    for (let i = 0; i < TOTAL_READMORE; i++) {
+        const start = Math.floor(
+            i * categoryCount / TOTAL_READMORE
+        );
 
-        lines.push('');
-        lines.push(`┏━━❐◁ *${label}*`);
+        const end = Math.floor(
+            (i + 1) * categoryCount / TOTAL_READMORE
+        );
 
-        for (const cmd of cmdNames) {
-            lines.push(`┃➽ ${cmd}`);
-        }
-
-        lines.push('┗━━❐◁');
-
-        categoryIndex++;
-
-        // READ MORE 2, 3, 4 and 5.
-        if (readMorePositions.has(categoryIndex)) {
-            lines.push('');
-            lines.push(getReadMore());
-        }
+        sections.push(
+            categoryBlocks.slice(start, end)
+        );
     }
 
-    lines.push('');
-    lines.push('> Powered by ᴄʜʀɪꜱ ɢᴀᴀᴊᴜ');
+    const messages = [];
 
-    return lines.join('\n');
+    for (let i = 0; i < TOTAL_READMORE; i++) {
+        const blocks = sections[i] || [];
+
+        let visibleContent = '';
+        let hiddenContent = '';
+
+        if (i === 0) {
+            // First message: bot information before READ MORE.
+            visibleContent = headerLines.join('\n');
+
+            hiddenContent = blocks.join('\n\n');
+        } else {
+            // Other messages: first category appears before READ MORE.
+            visibleContent = blocks.length
+                ? blocks[0]
+                : '';
+
+            hiddenContent = blocks.slice(1).join('\n\n');
+        }
+
+        // Every message gets exactly one READ MORE.
+        const message =
+            visibleContent +
+            getReadMore() +
+            hiddenContent +
+            (i === TOTAL_READMORE - 1
+                ? '\n\n> Powered by ᴄʜʀɪꜱ ɢᴀᴀᴊᴜ'
+                : '');
+
+        messages.push(message);
+    }
+
+    return {
+        messages,
+        totalCmds
+    };
 }
 
-/* ========================= SEND NORMAL MENU ========================= */
+/* ========================= SEND MENU SECTIONS ========================= */
 
 async function sendNormalMenu(
     sock,
     chatId,
     msg,
-    caption
+    messages
 ) {
-    const msgOptions = {
-        quoted: msg
-    };
-
+    // Keep the custom menu image as a separate first message.
+    // This avoids WhatsApp's image-caption length limitation.
     try {
         if (fs.existsSync(CUSTOM_MENU_IMAGE)) {
             const img = fs.readFileSync(CUSTOM_MENU_IMAGE);
@@ -671,42 +707,47 @@ async function sendNormalMenu(
                 chatId,
                 {
                     image: img,
-                    caption,
                     mimetype: 'image/jpeg'
                 },
-                msgOptions
+                {
+                    quoted: msg
+                }
             );
 
-            console.log('[MENU] Image menu sent successfully.');
-            return;
+            console.log('[MENU] Custom menu image sent.');
+        } else {
+            console.warn(
+                '[MENU] Custom menu image not found:',
+                CUSTOM_MENU_IMAGE
+            );
         }
-
-        console.warn(
-            '[MENU] Custom menu image not found:',
-            CUSTOM_MENU_IMAGE
-        );
-
-        await sock.sendMessage(
-            chatId,
-            {
-                text: caption
-            },
-            msgOptions
-        );
     } catch (error) {
         console.error(
-            '[MENU] Failed sending image menu:',
+            '[MENU] Image sending failed:',
             error.message
         );
+    }
 
-        // Full text fallback if image caption is too long.
+    // Send seven separate menu messages.
+    for (let i = 0; i < messages.length; i++) {
         await sock.sendMessage(
             chatId,
             {
-                text: caption
+                text: messages[i]
             },
-            msgOptions
+            i === 0
+                ? { quoted: msg }
+                : {}
         );
+
+        console.log(
+            `[MENU] Section ${i + 1}/${TOTAL_READMORE} sent.`
+        );
+
+        // Small delay between menu messages.
+        if (i < messages.length - 1) {
+            await sleep(300);
+        }
     }
 }
 
@@ -791,10 +832,10 @@ module.exports = {
                 );
             }
 
-            // Keep the 100% loading message.
-            // Do not delete it.
-
-            const caption = buildMenu(
+            // Build all seven menu sections.
+            const {
+                messages
+            } = buildMenuSections(
                 botName,
                 p,
                 owner,
@@ -802,11 +843,12 @@ module.exports = {
                 msg
             );
 
+            // Send all menu sections.
             await sendNormalMenu(
                 sock,
                 chatId,
                 msg,
-                caption
+                messages
             );
 
         } catch (error) {
