@@ -82,7 +82,7 @@ function addCommandOnce(list, command) {
     }
 }
 
-// Only ONE manually inserted Read more separator.
+// Read more separator.
 function getReadMore() {
     return String.fromCharCode(8206).repeat(4000);
 }
@@ -605,11 +605,23 @@ function buildMenu(
     lines.push(`┃ *RAM* : ${getBar(usage.percent)}`);
     lines.push('┗▣');
 
-    // ONE Read more separator for the entire command list.
+    // READ MORE 1: after bot information.
     lines.push('');
     lines.push(getReadMore());
 
-    // Restore the boxed category design.
+    // Four additional READ MORE positions.
+    const totalCategories = catData.length;
+
+    const readMorePositions = new Set([
+        Math.ceil(totalCategories / 5),
+        Math.ceil(totalCategories * 2 / 5),
+        Math.ceil(totalCategories * 3 / 5),
+        Math.ceil(totalCategories * 4 / 5)
+    ]);
+
+    let categoryIndex = 0;
+
+    // Display all categories and commands.
     for (const { cat, cmdNames } of catData) {
         const label =
             CATEGORY_LABELS[cat] ||
@@ -623,6 +635,14 @@ function buildMenu(
         }
 
         lines.push('┗━━❐◁');
+
+        categoryIndex++;
+
+        // READ MORE 2, 3, 4 and 5.
+        if (readMorePositions.has(categoryIndex)) {
+            lines.push('');
+            lines.push(getReadMore());
+        }
     }
 
     lines.push('');
